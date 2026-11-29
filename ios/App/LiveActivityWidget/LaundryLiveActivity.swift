@@ -177,12 +177,17 @@ private struct TimeLabel: View {
                 .font(numeral(size))
                 .monospacedDigit()
                 .multilineTextAlignment(alignment)
+                // 타이머 글자는 줄바꿈이 되므로(1:23:2 / 5) 좁은 화면(iPhone 14 Pro 등)에서는 한 줄로 줄여 맞춘다
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         } else if state.phase == .pause, let minutes = state.remainingMinutes {
             // 일시정지 중에는 시간이 멈춘다. 흐리게 보여준다
             Text(clock(minutes: minutes))
                 .font(numeral(size))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         } else if state.isCalculating(for: attributes.machineKind) {
             Text(tr("시간 계산 중", "Calculating"))
                 .font(.system(size: max(size * 0.55, 11), weight: .bold))
