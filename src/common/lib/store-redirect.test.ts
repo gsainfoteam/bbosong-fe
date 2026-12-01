@@ -5,6 +5,7 @@ import {
   buildAppSchemeUrl,
   getMobileStore,
   isOpenInAppPath,
+  resolveOpenInAppTarget,
   STORE_URLS,
 } from './store-redirect';
 
@@ -37,6 +38,21 @@ describe('open in app helpers', () => {
     expect(isOpenInAppPath('/machine-register/abc-123/')).toBe(true);
     expect(isOpenInAppPath('/machine-register')).toBe(false);
     expect(isOpenInAppPath('/')).toBe(false);
+  });
+
+  it('로그인 화면으로 보내진 경우 복귀 경로를 앱 열기 대상으로 삼는다', () => {
+    const redirect = encodeURIComponent('/machine-register/abc?a=1');
+
+    expect(resolveOpenInAppTarget('/auth', `?redirect=${redirect}`)).toEqual({
+      pathname: '/machine-register/abc',
+      search: '?a=1',
+    });
+    expect(resolveOpenInAppTarget('/auth', '?redirect=%2F')).toBeNull();
+    expect(resolveOpenInAppTarget('/auth', '?redirect=//evil.test/machine-register/a')).toBeNull();
+    expect(resolveOpenInAppTarget('/machine-register/abc', '')).toEqual({
+      pathname: '/machine-register/abc',
+      search: '',
+    });
   });
 
   it('커스텀 스킴 URL을 만든다', () => {
