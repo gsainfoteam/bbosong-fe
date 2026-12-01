@@ -67,8 +67,13 @@ export function resolveOpenInAppTarget(
     const target = params.get(key);
     if (!target?.startsWith('/') || target.startsWith('//')) continue;
 
-    const url = new URL(target, 'https://placeholder.invalid');
-    if (isOpenInAppPath(url.pathname)) return { pathname: url.pathname, search: url.search };
+    // 파싱할 수 없는 값은 이 후보만 건너뛴다
+    try {
+      const url = new URL(target, 'https://placeholder.invalid');
+      if (isOpenInAppPath(url.pathname)) return { pathname: url.pathname, search: url.search };
+    } catch {
+      continue;
+    }
   }
 
   return null;

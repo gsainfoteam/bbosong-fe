@@ -49,6 +49,14 @@ describe('open in app helpers', () => {
     });
     expect(resolveOpenInAppTarget('/auth', '?redirect=%2F')).toBeNull();
     expect(resolveOpenInAppTarget('/auth', '?redirect=//evil.test/machine-register/a')).toBeNull();
+    // 파싱할 수 없는 값은 건너뛰고 다음 후보를 확인한다
+    expect(resolveOpenInAppTarget('/auth', `?redirect=${encodeURIComponent('/\\[')}`)).toBeNull();
+    expect(
+      resolveOpenInAppTarget(
+        '/auth',
+        `?redirect=${encodeURIComponent('/\\[')}&redirectUr=${redirect}`,
+      ),
+    ).toEqual({ pathname: '/machine-register/abc', search: '?a=1' });
     expect(resolveOpenInAppTarget('/machine-register/abc', '')).toEqual({
       pathname: '/machine-register/abc',
       search: '',

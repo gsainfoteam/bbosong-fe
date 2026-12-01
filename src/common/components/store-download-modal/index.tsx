@@ -15,6 +15,7 @@ import {
 } from '@/common/lib/store-redirect';
 
 import { Modal } from '../modal';
+import { Button } from '../ui';
 
 /** 앱 열기를 시도한 뒤 페이지가 그대로 보이면 앱이 열리지 않은 것으로 보고 설치 안내를 띄우기까지 기다리는 시간 */
 const OPEN_APP_FALLBACK_MS = 1500;
@@ -62,8 +63,16 @@ export function StoreDownloadModal() {
     const timer = window.setTimeout(() => {
       if (document.visibilityState === 'visible') setStore(mobileStore);
     }, OPEN_APP_FALLBACK_MS);
+    // 앱이 열려 페이지가 숨겨졌다면 곧바로 돌아와도 설치 안내를 띄우지 않는다
+    const cancelOnHidden = () => {
+      if (document.visibilityState === 'hidden') window.clearTimeout(timer);
+    };
+    document.addEventListener('visibilitychange', cancelOnHidden);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', cancelOnHidden);
+    };
   }, [openInApp]);
 
   if (!store) return null;
@@ -87,6 +96,13 @@ export function StoreDownloadModal() {
       cancelText={t('storeDownload.later')}
       onConfirm={install}
       onClose={close}
-    />
+    >
+      {/* 자동 실행이 차단됐을 수 있으므로 사용자 탭으로 앱 열기를 다시 시도할 수 있게 한다 */}
+      {openInApp && (
+        <Button type="button" variant="secondary" wide onClick={() => openApp(store, openInApp)}>
+          {t('storeDownload.open')}
+        </Button>
+      )}
+    </Modal>
   );
 }
