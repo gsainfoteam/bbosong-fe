@@ -50,6 +50,35 @@ export function isOpenInAppPath(pathname: string): boolean {
   return /^\/machine-register\/[^/]+\/?$/.test(pathname);
 }
 
+/**
+ * 현재 위치에서 앱으로 넘겨 열 대상을 찾는다.
+ * 기기 등록 경로로 직접 들어온 경우뿐 아니라, 비로그인 상태에서 로그인 화면으로 보내진
+ * `/auth?redirect=/machine-register/<uuid>` 형태에서도 복귀 경로를 대상으로 삼는다.
+ */
+export function resolveOpenInAppTarget(
+  pathname: string,
+  search = '',
+): { pathname: string; search: string } | null {
+  if (isOpenInAppPath(pathname)) return { pathname, search };
+  if (!/^\/auth\/?$/.test(pathname)) return null;
+
+  const params = new URLSearchParams(search);
+  for (const key of ['redirect', 'redirectUr']) {
+    const target = params.get(key);
+    if (!target?.startsWith('/') || target.startsWith('//')) continue;
+
+    // 파싱할 수 없는 값은 이 후보만 건너뛴다
+    try {
+      const url = new URL(target, 'https://placeholder.invalid');
+      if (isOpenInAppPath(url.pathname)) return { pathname: url.pathname, search: url.search };
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
+}
+
 /** 커스텀 URL 스킴 링크. 앱은 `me.gistory.bbosong://<첫 경로 조각>/<나머지>`를 `/<첫 경로 조각>/<나머지>`로 해석한다 */
 export function buildAppSchemeUrl(pathname: string, search = ''): string {
   return `me.gistory.bbosong:/${pathname}${search}`;
